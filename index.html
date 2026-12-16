@@ -224,7 +224,7 @@
 
 
       <div class="bloque" id="bloque-checklist" style="display:none;">
-        <div class="bloque-titulo" id="chk-titulo">Checklist de hoy</div>
+        <div class="bloque-titulo" id="chk-titulo" style="display:flex;justify-content:space-between;align-items:center;"><span id="chk-titulo-txt">Checklist de hoy</span><a id="chk-editar" href="checklist.html#editar" style="display:none;color:#1a1a2e;text-decoration:none;font-size:11px;background:#fff;border:1px solid #e5e7eb;border-radius:999px;padding:4px 10px;text-transform:none;letter-spacing:0;">✏️ Editar listas</a></div>
         <div class="chk-sel" id="chk-sel"></div>
         <div class="chk-grid" id="chk-grid"></div>
       </div>
@@ -667,6 +667,7 @@
     const chkPad = n => String(n).padStart(2, '0');
     const chkHoy = () => { const d = new Date(); return d.getFullYear() + '-' + chkPad(d.getMonth() + 1) + '-' + chkPad(d.getDate()); };
     const chkRef = (loc, f) => doc(db, 'checklist_registros', loc + '_' + f);
+    const chkAplica = (it, dia) => !it.d || !it.d.length || it.d.includes(dia);
     function chkListas(loc) {
       const c = ((chkConfig.locales || {})[loc]) || {}; const out = {};
       CHK_LISTAS.forEach(([k]) => { out[k] = (c[k] && c[k].length) ? c[k] : CHK_BASE[k].map((t, i) => ({ id: 'base_' + k + '_' + i, t })); });
@@ -676,6 +677,7 @@
       chkNombreUsuario = ((usuario && usuario.nombre) || '').split(' ')[0] || 'Alguien';
       chkLocales = esAdmin ? Object.keys(CHK_NOMBRES) : Object.keys(CHK_NOMBRES).filter(k => (cajeros || {})['cajero_' + k] === true);
       window.__hayChk = chkLocales.length > 0;
+      document.getElementById('chk-editar').style.display = esAdmin ? '' : 'none';
       if (!window.__hayChk) { refrescarInicio(); return; }
       try { const c = await getDoc(doc(db, 'config', 'checklists')); chkConfig = c.exists() ? c.data() : {}; } catch (e) { chkConfig = {}; }
       chkLocal = chkLocales[0];
@@ -692,7 +694,7 @@
     }
     async function chkCargar() {
       chkFecha = chkHoy();
-      document.getElementById('chk-titulo').textContent = 'Checklist de hoy' + (chkLocales.length === 1 ? ' · ' + CHK_NOMBRES[chkLocal] : '');
+      document.getElementById('chk-titulo-txt').textContent = 'Checklist de hoy' + (chkLocales.length === 1 ? ' · ' + CHK_NOMBRES[chkLocal] : '');
       try { const s = await getDoc(chkRef(chkLocal, chkFecha)); chkReg = s.exists() ? (s.data().items || {}) : {}; } catch (e) { chkReg = {}; }
       chkRender();
     }
@@ -700,7 +702,7 @@
       const grid = document.getElementById('chk-grid'); grid.innerHTML = '';
       const ls = chkListas(chkLocal);
       CHK_LISTAS.forEach(([k, nombre]) => {
-        const items = ls[k]; const hechos = items.filter(i => chkReg[i.id]).length;
+        const items = ls[k].filter(i => chkAplica(i, new Date().getDay())); const hechos = items.filter(i => chkReg[i.id]).length;
         const card = document.createElement('div'); card.className = 'chk-card';
         card.innerHTML = '<div class="chk-top"><h3>' + nombre + '</h3><span>' + hechos + '/' + items.length + '</span></div><div class="chk-barra"><i style="width:' + (items.length ? hechos * 100 / items.length : 0) + '%"></i></div>';
         items.forEach(it => {

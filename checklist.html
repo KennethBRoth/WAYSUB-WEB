@@ -52,6 +52,12 @@
   .edit-fila input:focus { border-color: #1a1a2e; background: #fff; }
   .mini { border: none; border-radius: 8px; padding: 0 11px; cursor: pointer; font-size: 14px; background: #f0f2f5; }
   .mini.x { background: #fff0f0; color: #e63946; }
+  .dias { display:flex; gap:5px; margin:0 0 12px; flex-wrap:wrap; }
+  .dia { width:34px; height:30px; border-radius:8px; border:1.5px solid #e1e4ea; background:#fff; font-size:12px; font-weight:800; color:#9aa0ac; cursor:pointer; display:flex; align-items:center; justify-content:center; user-select:none; }
+  .dia.on { background:#1a1a2e; border-color:#1a1a2e; color:#fff; }
+  .dias-ayuda { font-size:11px; color:#9aa0ac; align-self:center; margin-left:4px; }
+  .barra-guardar { position:sticky; bottom:0; background:linear-gradient(180deg,rgba(240,242,245,0),#f0f2f5 30%); padding:18px 0 10px; }
+  .barra-guardar .btn { margin-top:8px; }
   .btn { width: 100%; margin-top: 10px; padding: 13px; background: #1a1a2e; color: #fff; border: none; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; }
   .btn.sec { background: #fff; color: #1a1a2e; border: 1.5px solid #d9dce2; }
   .btn:disabled { background: #bbb; }
@@ -85,7 +91,7 @@
   <!-- EDITAR (solo admin) -->
   <div class="vista" id="v-edit">
     <div class="selector" id="sel-edit"></div>
-    <div class="aviso-ayuda">Escribí las tareas de cada lista y tocá Guardar. Los empleados ven los cambios la próxima vez que abran la pantalla. Cada local tiene su propia lista.</div>
+    <div class="aviso-ayuda">Escribí las tareas de cada lista y tocá Guardar (el botón queda abajo, siempre a la vista). Con las letras elegís <b>qué días</b> aparece cada tarea: L M M J V S D. Si están todas prendidas, aparece todos los días. Cada local tiene su propia lista.</div>
     <div id="editor"></div>
   </div>
 </div>
@@ -125,6 +131,9 @@
   const pad = n => String(n).padStart(2, '0');
   const hoyISO = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
   const horaAhora = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+  const DIAS = ['D','L','M','M','J','V','S'];   // 0=domingo ... 6=sábado
+  const hoyDia = () => new Date().getDay();
+  const aplica = (it, dia) => !it.d || !it.d.length || it.d.includes(dia);
   const nuevoId = () => 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
   const regRef = (loc, fecha) => doc(db, 'checklist_registros', `${loc}_${fecha}`);
 
@@ -156,6 +165,7 @@
       config = c.exists() ? c.data() : {};
     } catch (e) { config = {}; }
     armarTabs();
+    if (esAdmin && location.hash === '#editar') setTimeout(() => { const t = document.querySelectorAll('.tab')[2]; if (t) t.click(); }, 0);
     localHacer = locales[0]; localEdit = locales[0];
     armarSelector('sel-hacer', () => localHacer, v => { localHacer = v; cargarHacer(); });
     await cargarHacer();
@@ -211,7 +221,7 @@
     cont.innerHTML = '';
     const ls = listasDe(localHacer);
     LISTAS.forEach(([k, nombre]) => {
-      const items = ls[k];
+      const items = ls[k].filter(i => aplica(i, hoyDia()));
       const card = document.createElement('div'); card.className = 'card';
       const hechos = items.filter(i => registro[i.id]).length;
       card.innerHTML = `<div class="card-top"><h2>${nombre}</h2><span class="prog">${hechos}/${items.length}</span></div><div class="barra"><i style="width:${items.length ? hechos * 100 / items.length : 0}%"></i></div>`;
@@ -269,7 +279,7 @@
       const card = document.createElement('div'); card.className = 'card';
       let html = `<div class="seg-loc">${NOMBRES[k]}</div>`;
       LISTAS.forEach(([lk, ln]) => {
-        const items = ls[lk]; const hechos = items.filter(i => reg[i.id]);
+        const items = ls[lk].filter(i => aplica(i, hoyDia())); const hechos = items.filter(i => reg[i.id]);
         const cls = hechos.length === items.length && items.length ? 'ok' : hechos.length === 0 ? 'mal' : 'med';
         html += `<div class="seg-fila"><span>${ln}</span><span class="${cls}">${hechos.length}/${items.length}</span></div>`;
         const pend = items.filter(i => !reg[i.id]).map(i => i.t);
@@ -300,24 +310,43 @@
       card.innerHTML = `<div class="card-top"><h2>${nombre}</h2></div>`;
       borrador[k].forEach((it, idx) => {
         const fila = document.createElement('div'); fila.className = 'edit-fila';
-        const inp = document.createElement('input'); inp.value = it.t; inp.maxLength = 120;
+        const inp = document.createElement('input'); inp.value = it.t; inp.maxLength = 120; inp.placeholder = 'Escribí la tarea…';
         inp.oninput = () => { it.t = inp.value; };
         const up = document.createElement('button'); up.className = 'mini'; up.textContent = '↑'; up.onclick = () => { if (idx > 0) { [borrador[k][idx - 1], borrador[k][idx]] = [borrador[k][idx], borrador[k][idx - 1]]; renderEditor(); } };
         const x = document.createElement('button'); x.className = 'mini x'; x.textContent = '✕'; x.onclick = () => { borrador[k].splice(idx, 1); renderEditor(); };
         fila.append(inp, up, x); card.appendChild(fila);
+        // días en que aparece la tarea (si están todos prendidos, aparece todos los días)
+        const dias = document.createElement('div'); dias.className = 'dias';
+        const activos = (it.d && it.d.length) ? it.d : [0, 1, 2, 3, 4, 5, 6];
+        [1, 2, 3, 4, 5, 6, 0].forEach(n => {
+          const c = document.createElement('div'); c.className = 'dia' + (activos.includes(n) ? ' on' : ''); c.textContent = DIAS[n];
+          c.onclick = () => {
+            const cur = (it.d && it.d.length) ? [...it.d] : [0, 1, 2, 3, 4, 5, 6];
+            const i = cur.indexOf(n);
+            if (i >= 0) { if (cur.length === 1) return; cur.splice(i, 1); } else cur.push(n);
+            it.d = cur.length === 7 ? [] : cur;
+            renderEditor();
+          };
+          dias.appendChild(c);
+        });
+        const ay = document.createElement('span'); ay.className = 'dias-ayuda';
+        ay.textContent = activos.length === 7 ? 'Todos los días' : '';
+        dias.appendChild(ay);
+        card.appendChild(dias);
       });
       const add = document.createElement('button'); add.className = 'btn sec'; add.textContent = '+ Agregar tarea';
-      add.onclick = () => { borrador[k].push({ id: nuevoId(), t: '' }); renderEditor(); const ins = cont.querySelectorAll('.card')[LISTAS.findIndex(l => l[0] === k)].querySelectorAll('input'); ins[ins.length - 1].focus(); };
+      add.onclick = () => { borrador[k].push({ id: nuevoId(), t: '', d: [] }); renderEditor(); const ins = cont.querySelectorAll('.card')[LISTAS.findIndex(l => l[0] === k)].querySelectorAll('input'); ins[ins.length - 1].focus(); };
       card.appendChild(add);
       cont.appendChild(card);
     });
+    const barra = document.createElement('div'); barra.className = 'barra-guardar';
     const g = document.createElement('button'); g.className = 'btn'; g.textContent = `Guardar lista de ${NOMBRES[localEdit]}`; g.onclick = () => guardar(false);
     const gt = document.createElement('button'); gt.className = 'btn sec'; gt.textContent = 'Guardar y copiar a los 4 locales'; gt.onclick = () => guardar(true);
-    cont.append(g, gt);
+    barra.append(g, gt); cont.appendChild(barra);
   }
   async function guardar(atodos) {
     const limpio = {};
-    LISTAS.forEach(([k]) => { limpio[k] = borrador[k].map(i => ({ id: i.id, t: (i.t || '').trim() })).filter(i => i.t); });
+    LISTAS.forEach(([k]) => { limpio[k] = borrador[k].map(i => ({ id: i.id, t: (i.t || '').trim(), d: (i.d && i.d.length && i.d.length < 7) ? i.d : [] })).filter(i => i.t); });
     if (atodos && !confirm('Esto reemplaza las listas de los 4 locales por esta. ¿Seguro?')) return;
     try {
       const destinos = atodos ? TODOS : [localEdit];
