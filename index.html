@@ -94,6 +94,7 @@
     .locales { display:grid; grid-template-columns: 1fr 1fr; gap:12px; }
     .local-card { border-radius:18px; padding:20px 18px; color:#fff; cursor:pointer; position:relative; overflow:hidden; box-shadow: 0 8px 24px rgba(26,26,46,.18); transition: transform .18s, box-shadow .18s; min-height:118px; display:flex; flex-direction:column; justify-content:flex-end; }
     .local-card.ramos { background: linear-gradient(140deg,#1f6f4a,#2ecc71); }
+    .local-card.gestion { grid-column: 1 / -1; min-height:96px; background: linear-gradient(140deg,#1a1a2e,#2b3a67); }
     .local-card.moron { background: linear-gradient(140deg,#b8791a,#e8b84b); color:#1a1a2e; }
     .local-card:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(26,26,46,.25); }
     .local-card:active { transform: scale(.98); }
@@ -117,15 +118,41 @@
     .tile.c1 .ico { background:#e8f8ef; } .tile.c2 .ico { background:#fdf4dc; } .tile.c3 .ico { background:#e8eefc; } .tile.c4 .ico { background:#fdebec; } .tile.c5 .ico { background:#f1e9fb; }
     .sin-permiso, .filtrado, .en-pausa { display:none !important; }
     /* .en-pausa = módulo escondido por ahora (para volver a mostrarlo, sacarle esa palabra al módulo) */
+    .aviso-home { background:#fff; border-radius:14px; padding:14px 16px; margin-bottom:10px; box-shadow:0 1px 4px rgba(0,0,0,.07); border-left:5px solid var(--amarillo); display:flex; gap:12px; align-items:flex-start; animation: subir .35s ease both; }
+    .aviso-home .ic { font-size:22px; line-height:1; }
+    .aviso-home .tx { font-size:14px; line-height:1.4; white-space:pre-wrap; word-break:break-word; color:var(--texto); }
+    .aviso-home .me { font-size:11px; color:#8a90a0; margin-top:5px; }
+    /* checklist en el inicio */
+    .chk-sel { display:flex; gap:8px; overflow-x:auto; padding-bottom:10px; scrollbar-width:none; }
+    .chk-sel::-webkit-scrollbar { display:none; }
+    .chk-loc { flex:0 0 auto; background:#fff; border:1.5px solid #e5e7eb; border-radius:999px; padding:7px 13px; font-size:13px; font-weight:700; cursor:pointer; color:#555; }
+    .chk-loc.activo { background:var(--navy); color:#fff; border-color:var(--navy); }
+    .chk-grid { display:grid; grid-template-columns:1fr; gap:12px; }
+    @media (min-width:720px) { .chk-grid { grid-template-columns:1fr 1fr; } }
+    .chk-card { background:#fff; border-radius:16px; padding:16px; box-shadow:0 1px 4px rgba(0,0,0,.07); }
+    .chk-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+    .chk-top h3 { font-size:15px; font-weight:800; }
+    .chk-top span { font-size:12px; font-weight:700; color:#6b7280; }
+    .chk-barra { height:8px; background:#eceef2; border-radius:999px; overflow:hidden; margin-bottom:12px; }
+    .chk-barra i { display:block; height:100%; background:linear-gradient(90deg,#2ecc71,#27ae60); border-radius:999px; transition:width .3s; }
+    .chk-item { display:flex; align-items:center; gap:12px; padding:12px 10px; border-radius:12px; cursor:pointer; border:1px solid #f0f1f4; margin-bottom:8px; user-select:none; -webkit-tap-highlight-color:transparent; transition:background .15s; }
+    .chk-item:active { background:#f7f8fa; }
+    .chk-box { width:26px; height:26px; border-radius:8px; border:2px solid #cfd3da; flex:0 0 auto; display:flex; align-items:center; justify-content:center; color:#fff; font-size:16px; font-weight:800; }
+    .chk-item.hecho { background:#f0fbf4; border-color:#cdeedb; }
+    .chk-item.hecho .chk-box { background:#2ecc71; border-color:#2ecc71; }
+    .chk-item.hecho .chk-t { text-decoration:line-through; color:#7a8a80; }
+    .chk-t { flex:1; font-size:15px; line-height:1.3; }
+    .chk-q { font-size:11px; color:#5c8a6c; white-space:nowrap; }
+    .chk-ok { background:#e8f8ef; color:#1f7a45; border-radius:12px; padding:9px 12px; font-size:13px; font-weight:700; text-align:center; }
     .sin-resultados-busqueda { text-align:center; color:#8a90a0; padding:30px 10px; font-size:14px; display:none; }
     .sin-resultados-busqueda.visible { display:block; }
     @keyframes subir { from { opacity:0; transform: translateY(10px); } to { opacity:1; transform:none; } }
     @media (min-width: 720px) { .tiles { grid-template-columns: repeat(4, 1fr); } .locales { gap:16px; } .local-card { min-height:140px; } .hero { padding-bottom:64px; } }
     @media (prefers-reduced-motion: reduce) { .tile { animation:none; } * { transition:none !important; } }
     /* panel local */
-    #panel-local { background:#f0f2f5; }
-    #panel-local .tiles { padding: 16px; max-width:1040px; margin:0 auto; width:100%; }
-    #panel-local header { box-shadow: 0 2px 10px rgba(0,0,0,.15); }
+    #panel-local, #gestion { background:#f0f2f5; }
+    #panel-local .tiles, #gestion .tiles { padding: 16px; max-width:1040px; margin:0 auto; width:100%; }
+    #panel-local header, #gestion header { box-shadow: 0 2px 10px rgba(0,0,0,.15); }
     .sub-local { font-size:12px; opacity:.7; }
   </style>
 </head>
@@ -145,13 +172,18 @@
         </div>
         <div class="buscador">
           <span class="lupa">🔎</span>
-          <input type="search" id="buscador" placeholder="Buscar: cierre, pedido, viandas…" autocomplete="off">
+          <input type="search" id="buscador" placeholder="Buscar en el panel…" autocomplete="off">
           <span class="atajo">/</span>
         </div>
       </div>
     </div>
 
     <div class="contenido">
+      <div class="bloque" id="bloque-avisos" style="display:none;">
+        <div class="bloque-titulo" style="color:rgba(255,255,255,.7);">Avisos</div>
+        <div id="avisos-lista"></div>
+      </div>
+
       <div class="bloque" id="bloque-locales">
         <div class="bloque-titulo">Mis locales</div>
         <div class="locales">
@@ -160,6 +192,9 @@
           </div>
           <div class="local-card moron sin-permiso" onclick="entrarLocal('Morón')">
             <div class="emoji">🏪</div><h2>Morón</h2><p>Subway · Balcarce</p><span class="flecha">→</span>
+          </div>
+          <div class="local-card gestion sin-permiso" id="card-gestion" onclick="entrarGestion()">
+            <div class="emoji">⚙️</div><h2>Gestión</h2><p>Avisos · Usuarios · Checklist</p><span class="flecha">→</span>
           </div>
         </div>
       </div>
@@ -187,11 +222,11 @@
         </div>
       </div>
 
-      <div class="bloque seccion" id="sec-admin">
-        <div class="bloque-titulo">Administración</div>
-        <div class="tiles">
-          <div class="tile c4 sin-permiso" id="btn-admin" data-rec="admin" onclick="window.location.href='admin.html'"><div class="ico">👤</div><div class="t">Usuarios</div><div class="d">Permisos y accesos</div></div>
-        </div>
+
+      <div class="bloque" id="bloque-checklist" style="display:none;">
+        <div class="bloque-titulo" id="chk-titulo">Checklist de hoy</div>
+        <div class="chk-sel" id="chk-sel"></div>
+        <div class="chk-grid" id="chk-grid"></div>
       </div>
 
       <div class="sin-resultados-busqueda" id="sin-resultados">No encontré nada con esa búsqueda 🤷</div>
@@ -209,6 +244,19 @@
       <div class="tile c4" id="mod-coca" onclick="abrirCoca()"><div class="ico">🥤</div><div class="t">Pedido Coca</div><div class="d">Pedido de bebidas</div></div>
       <div class="tile c1" id="mod-horas" onclick="window.location.href='auditoria.html'"><div class="ico">⏰</div><div class="t">Conteo de Horas</div><div class="d">Turnos y asistencia</div></div>
       <div class="tile c2 en-pausa" id="mod-reportes" onclick="abrirReportes()"><div class="ico">📈</div><div class="t">Reportes</div><div class="d">Resultados del mes</div></div>
+    </div>
+  </div>
+
+  <!-- GESTIÓN (solo Kevin, Keila y Kenneth) -->
+  <div class="pantalla" id="gestion">
+    <header>
+      <button class="btn-volver" onclick="volver('inicio')">←</button>
+      <div><h1>Gestión</h1><div class="sub-local">Solo administradores</div></div>
+    </header>
+    <div class="tiles">
+      <div class="tile c2" id="btn-avisos" onclick="window.location.href='avisos.html'"><div class="ico">📢</div><div class="t">Avisos</div><div class="d">Mensajes para los locales</div></div>
+      <div class="tile c4" id="btn-admin" onclick="window.location.href='admin.html'"><div class="ico">👤</div><div class="t">Usuarios</div><div class="d">Permisos y accesos</div></div>
+      <div class="tile c1" id="btn-checklist" onclick="window.location.href='checklist.html'"><div class="ico">✅</div><div class="t">Checklist</div><div class="d">Seguimiento y listas</div></div>
     </div>
   </div>
 
@@ -292,7 +340,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-    import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, orderBy, query, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, orderBy, query, setDoc, getDoc, deleteField } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
     import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
     const firebaseConfig = {
@@ -337,9 +385,11 @@
       mostrar(document.getElementById('btn-viandas'),  esAdmin || accesos.ver_viandas);
       mostrar(document.getElementById('btn-resumen'),  esAdmin);
       mostrar(document.getElementById('btn-gestion-diaria'), esAdmin);
-      mostrar(document.getElementById('btn-admin'),    esAdmin);
+      mostrar(document.getElementById('card-gestion'), esAdmin);
       document.querySelectorAll('.tile').forEach((t, i) => t.style.animationDelay = (i * 40) + 'ms');
       refrescarInicio();
+      cargarAvisos(esAdmin, cajeros);
+      iniciarChecklist(esAdmin, cajeros, usuarioActual);
     });
 
     window.cerrarSesion = async function() {
@@ -565,11 +615,121 @@
       window.location.href = 'reportes.html?local=' + encodeURIComponent(local);
     }
 
+    window.entrarGestion = function() {
+      document.querySelectorAll('.pantalla').forEach(p => p.classList.remove('activa'));
+      document.getElementById('gestion').classList.add('activa');
+    }
+
     window.volver = function(destino) {
       document.querySelectorAll('.pantalla').forEach(p => p.classList.remove('activa'));
       document.getElementById(destino).classList.add('activa');
     }
 
+
+
+    // ===== Avisos para el equipo =====
+    window.__hayAvisos = false;
+    async function cargarAvisos(esAdmin, cajeros) {
+      try {
+        const s = await getDoc(doc(db, "config", "avisos"));
+        const lista = s.exists() ? (s.data().lista || []) : [];
+        const d = new Date();
+        const hoy = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        const mios = Object.keys(cajeros || {}).filter(k => cajeros[k] === true).map(k => k.replace('cajero_', ''));
+        const vigentes = lista.filter(a => (!a.vence || a.vence >= hoy) && (esAdmin || a.destino === 'todos' || mios.includes(a.destino)))
+          .sort((a, b) => (b.creado || '').localeCompare(a.creado || ''));
+        const NOM = { subway_ramos: 'Subway Ramos', subway_moron: 'Subway Morón', balcarce_ramos: 'Balcarce Ramos', balcarce_moron: 'Balcarce Morón' };
+        const cont = document.getElementById('avisos-lista');
+        cont.innerHTML = '';
+        vigentes.forEach(a => {
+          const box = document.createElement('div'); box.className = 'aviso-home';
+          const ic = document.createElement('div'); ic.className = 'ic'; ic.textContent = '📢';
+          const c = document.createElement('div');
+          const tx = document.createElement('div'); tx.className = 'tx'; tx.textContent = a.texto;
+          const me = document.createElement('div'); me.className = 'me';
+          me.textContent = (a.autor || '') + (a.destino && a.destino !== 'todos' ? ' · ' + (NOM[a.destino] || a.destino) : '');
+          c.append(tx, me); box.append(ic, c); cont.appendChild(box);
+        });
+        window.__hayAvisos = vigentes.length > 0;
+      } catch (e) { window.__hayAvisos = false; }
+      refrescarInicio();
+    }
+
+
+    // ===== Checklist en el inicio =====
+    const CHK_NOMBRES = { subway_ramos: 'Subway Ramos', subway_moron: 'Subway Morón', balcarce_ramos: 'Balcarce Ramos', balcarce_moron: 'Balcarce Morón' };
+    const CHK_LISTAS = [['apertura', '🌅 Apertura'], ['cierre', '🌙 Cierre']];
+    const CHK_BASE = {
+      apertura: ['Prender equipos y luces', 'Contar la caja de apertura', 'Revisar que haya pan y proteínas para el día', 'Revisar limpieza del salón y los baños'],
+      cierre: ['Contar la caja y cargar el cierre en el panel', 'Guardar y rotular los alimentos', 'Limpiar mesadas, planchas y piso', 'Sacar la basura', 'Apagar equipos y cerrar con llave']
+    };
+    let chkConfig = {}, chkLocales = [], chkLocal = null, chkReg = {}, chkFecha = '', chkNombreUsuario = '';
+    const chkPad = n => String(n).padStart(2, '0');
+    const chkHoy = () => { const d = new Date(); return d.getFullYear() + '-' + chkPad(d.getMonth() + 1) + '-' + chkPad(d.getDate()); };
+    const chkRef = (loc, f) => doc(db, 'checklist_registros', loc + '_' + f);
+    function chkListas(loc) {
+      const c = ((chkConfig.locales || {})[loc]) || {}; const out = {};
+      CHK_LISTAS.forEach(([k]) => { out[k] = (c[k] && c[k].length) ? c[k] : CHK_BASE[k].map((t, i) => ({ id: 'base_' + k + '_' + i, t })); });
+      return out;
+    }
+    async function iniciarChecklist(esAdmin, cajeros, usuario) {
+      chkNombreUsuario = ((usuario && usuario.nombre) || '').split(' ')[0] || 'Alguien';
+      chkLocales = esAdmin ? Object.keys(CHK_NOMBRES) : Object.keys(CHK_NOMBRES).filter(k => (cajeros || {})['cajero_' + k] === true);
+      window.__hayChk = chkLocales.length > 0;
+      if (!window.__hayChk) { refrescarInicio(); return; }
+      try { const c = await getDoc(doc(db, 'config', 'checklists')); chkConfig = c.exists() ? c.data() : {}; } catch (e) { chkConfig = {}; }
+      chkLocal = chkLocales[0];
+      const sel = document.getElementById('chk-sel'); sel.innerHTML = '';
+      if (chkLocales.length > 1) {
+        chkLocales.forEach(k => {
+          const b = document.createElement('div'); b.className = 'chk-loc' + (k === chkLocal ? ' activo' : ''); b.textContent = CHK_NOMBRES[k];
+          b.onclick = () => { chkLocal = k; sel.querySelectorAll('.chk-loc').forEach(x => x.classList.remove('activo')); b.classList.add('activo'); chkCargar(); };
+          sel.appendChild(b);
+        });
+      }
+      await chkCargar();
+      refrescarInicio();
+    }
+    async function chkCargar() {
+      chkFecha = chkHoy();
+      document.getElementById('chk-titulo').textContent = 'Checklist de hoy' + (chkLocales.length === 1 ? ' · ' + CHK_NOMBRES[chkLocal] : '');
+      try { const s = await getDoc(chkRef(chkLocal, chkFecha)); chkReg = s.exists() ? (s.data().items || {}) : {}; } catch (e) { chkReg = {}; }
+      chkRender();
+    }
+    function chkRender() {
+      const grid = document.getElementById('chk-grid'); grid.innerHTML = '';
+      const ls = chkListas(chkLocal);
+      CHK_LISTAS.forEach(([k, nombre]) => {
+        const items = ls[k]; const hechos = items.filter(i => chkReg[i.id]).length;
+        const card = document.createElement('div'); card.className = 'chk-card';
+        card.innerHTML = '<div class="chk-top"><h3>' + nombre + '</h3><span>' + hechos + '/' + items.length + '</span></div><div class="chk-barra"><i style="width:' + (items.length ? hechos * 100 / items.length : 0) + '%"></i></div>';
+        items.forEach(it => {
+          const r = chkReg[it.id];
+          const row = document.createElement('div'); row.className = 'chk-item' + (r ? ' hecho' : '');
+          const b = document.createElement('div'); b.className = 'chk-box'; b.textContent = r ? '✓' : '';
+          const t = document.createElement('div'); t.className = 'chk-t'; t.textContent = it.t;
+          const q = document.createElement('div'); q.className = 'chk-q'; q.textContent = r ? (r.por || '') + ' · ' + (r.hora || '') : '';
+          row.append(b, t, q); row.onclick = () => chkTildar(it.id); card.appendChild(row);
+        });
+        if (items.length && hechos === items.length) { const ok = document.createElement('div'); ok.className = 'chk-ok'; ok.textContent = '🎉 ¡Lista completa!'; card.appendChild(ok); }
+        grid.appendChild(card);
+      });
+    }
+    async function chkTildar(id) {
+      if (chkFecha !== chkHoy()) { await chkCargar(); return; }
+      const ref = chkRef(chkLocal, chkFecha); const estaba = !!chkReg[id];
+      try {
+        if (estaba) {
+          delete chkReg[id]; chkRender();
+          await setDoc(ref, { local: chkLocal, fecha: chkFecha, items: { [id]: deleteField() } }, { merge: true });
+        } else {
+          const d = new Date();
+          chkReg[id] = { por: chkNombreUsuario, hora: chkPad(d.getHours()) + ':' + chkPad(d.getMinutes()) }; chkRender();
+          await setDoc(ref, { local: chkLocal, fecha: chkFecha, items: { [id]: chkReg[id] } }, { merge: true });
+        }
+      } catch (e) { alert('No se pudo guardar el tilde. Revisá la conexión e intentá de nuevo.'); await chkCargar(); }
+    }
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && chkLocal && chkFecha && chkFecha !== chkHoy()) chkCargar(); });
 
     // ===== Inicio interactivo =====
     function saludoHora() {
@@ -602,6 +762,8 @@
       const hayLocales = [...locales.querySelectorAll('.local-card')].some(c => !c.classList.contains('sin-permiso'));
       locales.style.display = (hayLocales && !q) ? '' : 'none';
       document.getElementById('bloque-recientes').style.display = (!q && renderRecientes()) ? '' : 'none';
+      document.getElementById('bloque-checklist').style.display = (!q && window.__hayChk) ? '' : 'none';
+      document.getElementById('bloque-avisos').style.display = (!q && window.__hayAvisos) ? '' : 'none';
       document.getElementById('sin-resultados').classList.toggle('visible', !!q && !hayAlgo);
     }
     document.getElementById('buscador').addEventListener('input', refrescarInicio);

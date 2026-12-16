@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checklist — Waysub Panel</title>
+<meta name="theme-color" content="#1a1a2e">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif; background: #f0f2f5; color: #1a1a2e; min-height: 100vh; }
+  .header { background: #1a1a2e; color: white; padding: 16px 20px; display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+  .btn-back { background: rgba(255,255,255,.12); border: none; color: white; padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 16px; }
+  .header h1 { font-size: 18px; font-weight: 700; flex: 1; }
+  .tabs { display: flex; background: white; border-bottom: 2px solid #f0f2f5; position: sticky; top: 57px; z-index: 99; }
+  .tab { flex: 1; padding: 13px 8px; text-align: center; font-size: 13px; font-weight: 700; color: #999; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; }
+  .tab.activo { color: #1a1a2e; border-bottom-color: #e8b84b; }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 16px 16px 70px; }
+  .vista { display: none; }
+  .vista.activa { display: block; }
+  .selector { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none; }
+  .selector::-webkit-scrollbar { display: none; }
+  .loc { flex: 0 0 auto; background: white; border: 1.5px solid #e5e7eb; border-radius: 999px; padding: 8px 14px; font-size: 13px; font-weight: 700; cursor: pointer; color: #555; }
+  .loc.activo { background: #1a1a2e; color: white; border-color: #1a1a2e; }
+  .fecha { font-size: 13px; color: #6b7280; margin: 4px 2px 12px; }
+  .card { background: white; border-radius: 16px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 6px rgba(0,0,0,.07); }
+  .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .card h2 { font-size: 15px; font-weight: 800; }
+  .prog { font-size: 12px; font-weight: 700; color: #6b7280; }
+  .barra { height: 8px; background: #eceef2; border-radius: 999px; overflow: hidden; margin-bottom: 12px; }
+  .barra > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #2ecc71, #27ae60); border-radius: 999px; transition: width .3s; }
+  .item { display: flex; align-items: center; gap: 12px; padding: 13px 10px; border-radius: 12px; cursor: pointer; border: 1px solid #f0f1f4; margin-bottom: 8px; background: #fff; transition: background .15s; user-select: none; }
+  .item:active { background: #f7f8fa; }
+  .check { width: 26px; height: 26px; border-radius: 8px; border: 2px solid #cfd3da; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; color: white; font-size: 16px; font-weight: 800; transition: all .15s; }
+  .item.hecho { background: #f0fbf4; border-color: #cdeedb; }
+  .item.hecho .check { background: #2ecc71; border-color: #2ecc71; }
+  .item.hecho .t { text-decoration: line-through; color: #7a8a80; }
+  .t { flex: 1; font-size: 15px; line-height: 1.3; }
+  .quien { font-size: 11px; color: #5c8a6c; text-align: right; white-space: nowrap; }
+  .completo { background: #e8f8ef; color: #1f7a45; border-radius: 12px; padding: 10px 12px; font-size: 13px; font-weight: 700; text-align: center; margin-top: 4px; display: none; }
+  .completo.visible { display: block; }
+  .vacio { text-align: center; color: #aaa; padding: 24px; font-size: 14px; }
+  .aviso-ayuda { font-size: 12px; color: #8a90a0; margin: 0 2px 12px; line-height: 1.4; }
+  /* Seguimiento */
+  .seg-loc { font-weight: 800; font-size: 15px; margin-bottom: 8px; }
+  .seg-fila { display: flex; justify-content: space-between; font-size: 13px; padding: 6px 0; border-bottom: 1px solid #f2f3f5; }
+  .seg-fila:last-child { border-bottom: none; }
+  .ok { color: #1f7a45; font-weight: 700; } .mal { color: #c0392b; font-weight: 700; } .med { color: #b9770e; font-weight: 700; }
+  .detalle { font-size: 12px; color: #6b7280; margin: 4px 0 2px; line-height: 1.5; }
+  /* Editar */
+  .edit-fila { display: flex; gap: 8px; margin-bottom: 8px; }
+  .edit-fila input { flex: 1; padding: 11px 12px; border: 1.5px solid #e5e7eb; border-radius: 10px; font-size: 14px; background: #fafafa; font-family: inherit; outline: none; }
+  .edit-fila input:focus { border-color: #1a1a2e; background: #fff; }
+  .mini { border: none; border-radius: 8px; padding: 0 11px; cursor: pointer; font-size: 14px; background: #f0f2f5; }
+  .mini.x { background: #fff0f0; color: #e63946; }
+  .btn { width: 100%; margin-top: 10px; padding: 13px; background: #1a1a2e; color: #fff; border: none; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .btn.sec { background: #fff; color: #1a1a2e; border: 1.5px solid #d9dce2; }
+  .btn:disabled { background: #bbb; }
+  .msg { display: none; background: #fff3cd; border-radius: 12px; padding: 14px; font-size: 14px; margin-bottom: 14px; }
+</style>
+</head>
+<body>
+<div class="header">
+  <button class="btn-back" onclick="window.location.href='index.html'">←</button>
+  <h1>✅ Checklist</h1>
+</div>
+<div class="tabs" id="tabs"></div>
+
+<div class="wrap">
+  <div class="msg" id="msg"></div>
+
+  <!-- HACER -->
+  <div class="vista activa" id="v-hacer">
+    <div class="selector" id="sel-hacer"></div>
+    <div class="fecha" id="fecha"></div>
+    <div id="listas"><div class="vacio">Cargando…</div></div>
+  </div>
+
+  <!-- SEGUIMIENTO (solo admin) -->
+  <div class="vista" id="v-seg">
+    <div class="fecha" id="fecha-seg"></div>
+    <div id="seg"><div class="vacio">Cargando…</div></div>
+    <button class="btn sec" onclick="cargarSeguimiento(true)">↻ Actualizar</button>
+  </div>
+
+  <!-- EDITAR (solo admin) -->
+  <div class="vista" id="v-edit">
+    <div class="selector" id="sel-edit"></div>
+    <div class="aviso-ayuda">Escribí las tareas de cada lista y tocá Guardar. Los empleados ven los cambios la próxima vez que abran la pantalla. Cada local tiene su propia lista.</div>
+    <div id="editor"></div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getFirestore, doc, getDoc, setDoc, deleteField } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+  const app = initializeApp({
+    apiKey: "AIzaSyAB2-btgFqGiCe1YdZSDv4EShV601N-uQs",
+    authDomain: "waysub-web.firebaseapp.com",
+    projectId: "waysub-web",
+    storageBucket: "waysub-web.firebasestorage.app",
+    messagingSenderId: "219825581217",
+    appId: "1:219825581217:web:6f752ee27a5446400114e0"
+  });
+  const db = getFirestore(app);
+  const auth = getAuth(app);
+
+  const NOMBRES = { subway_ramos: 'Subway Ramos', subway_moron: 'Subway Morón', balcarce_ramos: 'Balcarce Ramos', balcarce_moron: 'Balcarce Morón' };
+  const TODOS = Object.keys(NOMBRES);
+  const LISTAS = [['apertura', '🌅 Apertura'], ['cierre', '🌙 Cierre']];
+
+  // Lista inicial que se usa hasta que Kenneth escriba la suya en la pestaña "Editar"
+  const BASE = {
+    apertura: ['Prender equipos y luces', 'Contar la caja de apertura', 'Revisar que haya pan y proteínas para el día', 'Revisar limpieza del salón y los baños'],
+    cierre: ['Contar la caja y cargar el cierre en el panel', 'Guardar y rotular los alimentos', 'Limpiar mesadas, planchas y piso', 'Sacar la basura', 'Apagar equipos y cerrar con llave']
+  };
+
+  let usuario = null, esAdmin = false, locales = [];
+  let config = {};               // { locales: { clave: { apertura:[{id,t}], cierre:[{id,t}] } } }
+  let localHacer = null, localEdit = null;
+  let registro = {};             // items tildados del local/día en pantalla
+  let fechaCargada = '';
+
+  const pad = n => String(n).padStart(2, '0');
+  const hoyISO = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+  const horaAhora = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+  const nuevoId = () => 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  const regRef = (loc, fecha) => doc(db, 'checklist_registros', `${loc}_${fecha}`);
+
+  function listasDe(loc) {
+    const c = ((config.locales || {})[loc]) || {};
+    const out = {};
+    LISTAS.forEach(([k]) => {
+      out[k] = (c[k] && c[k].length) ? c[k] : BASE[k].map((t, i) => ({ id: `base_${k}_${i}`, t }));
+    });
+    return out;
+  }
+
+  onAuthStateChanged(auth, async (user) => {
+    if (!user) { window.location.href = 'login.html'; return; }
+    const snap = await getDoc(doc(db, 'usuarios', user.uid));
+    if (!snap.exists() || !snap.data().aprobado) { window.location.href = 'login.html'; return; }
+    usuario = snap.data();
+    esAdmin = usuario.rol === 'admin';
+    const cajeros = usuario.cajeros || {};
+    locales = esAdmin ? TODOS : TODOS.filter(k => cajeros['cajero_' + k] === true);
+    if (!locales.length) {
+      const m = document.getElementById('msg'); m.style.display = 'block';
+      m.textContent = 'Tu usuario no tiene un local asignado. Pedile a un administrador que te lo asigne.';
+      document.getElementById('listas').innerHTML = '';
+      return;
+    }
+    try {
+      const c = await getDoc(doc(db, 'config', 'checklists'));
+      config = c.exists() ? c.data() : {};
+    } catch (e) { config = {}; }
+    armarTabs();
+    localHacer = locales[0]; localEdit = locales[0];
+    armarSelector('sel-hacer', () => localHacer, v => { localHacer = v; cargarHacer(); });
+    await cargarHacer();
+  });
+
+  function armarTabs() {
+    const t = document.getElementById('tabs');
+    if (!esAdmin) { t.style.display = 'none'; return; }
+    t.innerHTML = '';
+    [['hacer', '✅ Hacer'], ['seg', '👀 Seguimiento'], ['edit', '✏️ Editar']].forEach(([k, n], i) => {
+      const d = document.createElement('div'); d.className = 'tab' + (i === 0 ? ' activo' : ''); d.textContent = n;
+      d.onclick = () => cambiarTab(k, d);
+      t.appendChild(d);
+    });
+  }
+
+  function cambiarTab(k, el) {
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('activo')); el.classList.add('activo');
+    document.querySelectorAll('.vista').forEach(v => v.classList.remove('activa'));
+    document.getElementById('v-' + k).classList.add('activa');
+    if (k === 'seg') cargarSeguimiento(false);
+    if (k === 'edit') { armarSelector('sel-edit', () => localEdit, v => { localEdit = v; armarEditor(); }); armarEditor(); }
+    if (k === 'hacer') cargarHacer();
+  }
+
+  function armarSelector(id, get, set) {
+    const s = document.getElementById(id);
+    if (locales.length < 2) { s.style.display = 'none'; return; }
+    s.style.display = 'flex';
+    s.innerHTML = '';
+    locales.forEach(k => {
+      const b = document.createElement('div'); b.className = 'loc' + (get() === k ? ' activo' : ''); b.textContent = NOMBRES[k];
+      b.onclick = () => { set(k); s.querySelectorAll('.loc').forEach(x => x.classList.remove('activo')); b.classList.add('activo'); };
+      s.appendChild(b);
+    });
+  }
+
+  // ===== HACER =====
+  async function cargarHacer() {
+    fechaCargada = hoyISO();
+    const f = new Date();
+    const txt = f.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
+    document.getElementById('fecha').textContent = NOMBRES[localHacer] + ' · ' + txt.charAt(0).toUpperCase() + txt.slice(1);
+    try {
+      const s = await getDoc(regRef(localHacer, fechaCargada));
+      registro = s.exists() ? (s.data().items || {}) : {};
+    } catch (e) { registro = {}; }
+    renderHacer();
+  }
+
+  function renderHacer() {
+    const cont = document.getElementById('listas');
+    cont.innerHTML = '';
+    const ls = listasDe(localHacer);
+    LISTAS.forEach(([k, nombre]) => {
+      const items = ls[k];
+      const card = document.createElement('div'); card.className = 'card';
+      const hechos = items.filter(i => registro[i.id]).length;
+      card.innerHTML = `<div class="card-top"><h2>${nombre}</h2><span class="prog">${hechos}/${items.length}</span></div><div class="barra"><i style="width:${items.length ? hechos * 100 / items.length : 0}%"></i></div>`;
+      items.forEach(it => {
+        const r = registro[it.id];
+        const row = document.createElement('div'); row.className = 'item' + (r ? ' hecho' : '');
+        const c = document.createElement('div'); c.className = 'check'; c.textContent = r ? '✓' : '';
+        const t = document.createElement('div'); t.className = 't'; t.textContent = it.t;
+        const q = document.createElement('div'); q.className = 'quien'; q.textContent = r ? `${r.por || ''} · ${r.hora || ''}` : '';
+        row.append(c, t, q);
+        row.onclick = () => tildar(it.id);
+        card.appendChild(row);
+      });
+      const ok = document.createElement('div'); ok.className = 'completo' + (items.length && hechos === items.length ? ' visible' : ''); ok.textContent = '🎉 ¡Lista completa!';
+      card.appendChild(ok);
+      cont.appendChild(card);
+    });
+  }
+
+  async function tildar(id) {
+    // Si la pantalla quedó abierta de un día para el otro, arranca el día nuevo
+    if (fechaCargada !== hoyISO()) { await cargarHacer(); return; }
+    const ref = regRef(localHacer, fechaCargada);
+    const estaba = !!registro[id];
+    try {
+      if (estaba) {
+        delete registro[id]; renderHacer();
+        await setDoc(ref, { local: localHacer, fecha: fechaCargada, items: { [id]: deleteField() } }, { merge: true });
+      } else {
+        registro[id] = { por: (usuario.nombre || '').split(' ')[0] || 'Alguien', hora: horaAhora() }; renderHacer();
+        await setDoc(ref, { local: localHacer, fecha: fechaCargada, items: { [id]: registro[id] } }, { merge: true });
+      }
+    } catch (e) {
+      alert('No se pudo guardar el tilde. Revisá la conexión e intentá de nuevo.');
+      await cargarHacer();
+    }
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && localHacer && fechaCargada && fechaCargada !== hoyISO()) cargarHacer(); });
+
+  // ===== SEGUIMIENTO =====
+  window.cargarSeguimiento = async function (forzar) {
+    const f = new Date();
+    const txt = f.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
+    document.getElementById('fecha-seg').textContent = 'Hoy · ' + txt.charAt(0).toUpperCase() + txt.slice(1);
+    const cont = document.getElementById('seg');
+    cont.innerHTML = '<div class="vacio">Cargando…</div>';
+    const fecha = hoyISO();
+    const res = await Promise.all(TODOS.map(async k => {
+      try { const s = await getDoc(regRef(k, fecha)); return [k, s.exists() ? (s.data().items || {}) : {}]; }
+      catch (e) { return [k, {}]; }
+    }));
+    cont.innerHTML = '';
+    res.forEach(([k, reg]) => {
+      const ls = listasDe(k);
+      const card = document.createElement('div'); card.className = 'card';
+      let html = `<div class="seg-loc">${NOMBRES[k]}</div>`;
+      LISTAS.forEach(([lk, ln]) => {
+        const items = ls[lk]; const hechos = items.filter(i => reg[i.id]);
+        const cls = hechos.length === items.length && items.length ? 'ok' : hechos.length === 0 ? 'mal' : 'med';
+        html += `<div class="seg-fila"><span>${ln}</span><span class="${cls}">${hechos.length}/${items.length}</span></div>`;
+        const pend = items.filter(i => !reg[i.id]).map(i => i.t);
+        if (hechos.length) {
+          const quienes = [...new Set(hechos.map(i => reg[i.id].por))].join(', ');
+          const ult = hechos.map(i => reg[i.id].hora || '').sort().slice(-1)[0];
+          html += `<div class="detalle">Hecho por ${esc(quienes)} · última tarea ${esc(ult)}</div>`;
+        }
+        if (pend.length && hechos.length) html += `<div class="detalle">Falta: ${pend.map(esc).join(' · ')}</div>`;
+      });
+      card.innerHTML = html;
+      cont.appendChild(card);
+    });
+  };
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // ===== EDITAR =====
+  let borrador = {};
+  function armarEditor() {
+    const ls = listasDe(localEdit);
+    borrador = { apertura: ls.apertura.map(i => ({ ...i })), cierre: ls.cierre.map(i => ({ ...i })) };
+    renderEditor();
+  }
+  function renderEditor() {
+    const cont = document.getElementById('editor'); cont.innerHTML = '';
+    LISTAS.forEach(([k, nombre]) => {
+      const card = document.createElement('div'); card.className = 'card';
+      card.innerHTML = `<div class="card-top"><h2>${nombre}</h2></div>`;
+      borrador[k].forEach((it, idx) => {
+        const fila = document.createElement('div'); fila.className = 'edit-fila';
+        const inp = document.createElement('input'); inp.value = it.t; inp.maxLength = 120;
+        inp.oninput = () => { it.t = inp.value; };
+        const up = document.createElement('button'); up.className = 'mini'; up.textContent = '↑'; up.onclick = () => { if (idx > 0) { [borrador[k][idx - 1], borrador[k][idx]] = [borrador[k][idx], borrador[k][idx - 1]]; renderEditor(); } };
+        const x = document.createElement('button'); x.className = 'mini x'; x.textContent = '✕'; x.onclick = () => { borrador[k].splice(idx, 1); renderEditor(); };
+        fila.append(inp, up, x); card.appendChild(fila);
+      });
+      const add = document.createElement('button'); add.className = 'btn sec'; add.textContent = '+ Agregar tarea';
+      add.onclick = () => { borrador[k].push({ id: nuevoId(), t: '' }); renderEditor(); const ins = cont.querySelectorAll('.card')[LISTAS.findIndex(l => l[0] === k)].querySelectorAll('input'); ins[ins.length - 1].focus(); };
+      card.appendChild(add);
+      cont.appendChild(card);
+    });
+    const g = document.createElement('button'); g.className = 'btn'; g.textContent = `Guardar lista de ${NOMBRES[localEdit]}`; g.onclick = () => guardar(false);
+    const gt = document.createElement('button'); gt.className = 'btn sec'; gt.textContent = 'Guardar y copiar a los 4 locales'; gt.onclick = () => guardar(true);
+    cont.append(g, gt);
+  }
+  async function guardar(atodos) {
+    const limpio = {};
+    LISTAS.forEach(([k]) => { limpio[k] = borrador[k].map(i => ({ id: i.id, t: (i.t || '').trim() })).filter(i => i.t); });
+    if (atodos && !confirm('Esto reemplaza las listas de los 4 locales por esta. ¿Seguro?')) return;
+    try {
+      const destinos = atodos ? TODOS : [localEdit];
+      const locs = {};
+      destinos.forEach(k => { locs[k] = { apertura: limpio.apertura.map(i => ({ ...i })), cierre: limpio.cierre.map(i => ({ ...i })) }; });
+      await setDoc(doc(db, 'config', 'checklists'), { locales: locs }, { merge: true });
+      config.locales = { ...(config.locales || {}), ...locs };
+      alert('Guardado ✅');
+      armarEditor();
+    } catch (e) { alert('No se pudo guardar: ' + (e.message || e)); }
+  }
+</script>
+</body>
+</html>
