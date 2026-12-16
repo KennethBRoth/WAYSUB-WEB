@@ -17,26 +17,9 @@
     body { font-family: sans-serif; background: #f0f2f5; color: #1a1a1a; }
     .pantalla { display: none; min-height: 100vh; flex-direction: column; }
     .pantalla.activa { display: flex; }
-    #inicio { background: #1a1a2e; justify-content: center; align-items: center; gap: 32px; padding: 40px 24px; }
-    .inicio-header { text-align: center; color: white; }
-    .inicio-header h1 { font-size: 28px; }
-    .inicio-header p { font-size: 14px; color: #aaa; margin-top: 8px; }
-    .locales-grid { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 320px; }
-    .local-card { background: rgba(255,255,255,0.08); border: 2px solid rgba(255,255,255,0.15); border-radius: 16px; padding: 28px 20px; text-align: center; cursor: pointer; color: white; }
-    .local-card .emoji { font-size: 40px; }
-    .local-card h2 { font-size: 20px; margin-top: 10px; }
-    .local-card p { font-size: 13px; color: #aaa; margin-top: 4px; }
-    .btn-general { background: rgba(255,255,255,0.15); border: 2px solid rgba(255,255,255,0.3); border-radius: 16px; padding: 18px 20px; text-align: center; cursor: pointer; color: white; width: 100%; max-width: 320px; font-size: 16px; font-weight: 600; }
-    .btn-cerrar-sesion { background: rgba(231,57,70,0.2); border: 2px solid rgba(231,57,70,0.4); border-radius: 16px; padding: 14px 20px; text-align: center; cursor: pointer; color: #ff8888; width: 100%; max-width: 320px; font-size: 14px; font-weight: 600; }
     header { background: #1a1a2e; color: white; padding: 16px 20px; display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 10; }
     .btn-volver { background: rgba(255,255,255,0.15); border: none; color: white; border-radius: 8px; padding: 6px 12px; font-size: 18px; cursor: pointer; }
     header h1 { font-size: 18px; }
-    .modulos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 16px; }
-    .modulo { background: white; border-radius: 12px; padding: 20px 12px; text-align: center; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,0.07); transition: transform 0.15s; }
-    .modulo:active { transform: scale(0.97); }
-    .modulo.bloqueado { opacity: 0.35; cursor: not-allowed; }
-    .modulo .emoji { font-size: 32px; }
-    .modulo p { font-size: 13px; margin-top: 8px; font-weight: 600; color: #333; }
     .seccion-titulo { padding: 8px 16px 4px; font-size: 11px; font-weight: 700; color: #999; text-transform: uppercase; letter-spacing: 1px; }
     .totales-box { margin: 12px 16px 0; background: #1a1a2e; border-radius: 12px; padding: 16px; color: white; }
     .saldo-neto { text-align: center; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.15); }
@@ -82,37 +65,136 @@
     .cargando { text-align: center; padding: 20px; color: #999; font-size: 14px; }
     .sin-resultados { text-align: center; padding: 20px; color: #bbb; font-size: 14px; }
     #caja { background: #f0f2f5; overflow-y: auto; }
-    .usuario-nombre { font-size: 12px; color: #aaa; }
     .general-badge { background: rgba(244,162,97,0.2); color: #f4a261; border-radius: 4px; padding: 1px 6px; font-size: 10px; font-weight: 700; margin-left: 4px; }
+
+    /* ===== NUEVO INICIO ===== */
+    :root { --navy:#1a1a2e; --navy2:#16213e; --amarillo:#e8b84b; --verde:#2ecc71; --texto:#1a1a2e; --suave:#6b7280; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif; }
+    #inicio { background:#f0f2f5; }
+    .hero { background: linear-gradient(135deg, var(--navy) 0%, var(--navy2) 60%, #0f3460 100%); color:#fff; padding: max(env(safe-area-inset-top),18px) 20px 56px; position:relative; }
+    .hero-in { max-width: 1040px; margin:0 auto; }
+    .hero-top { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+    .marca { font-weight:800; font-size:15px; letter-spacing:.3px; display:flex; align-items:center; gap:8px; }
+    .marca b { background: var(--amarillo); color: var(--navy); border-radius:8px; padding:3px 7px; font-size:13px; }
+    .btn-salir { background: rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.2); color:#fff; border-radius:999px; padding:7px 14px; font-size:13px; cursor:pointer; transition: background .15s; }
+    .btn-salir:hover { background: rgba(231,57,70,.35); }
+    .saludo { margin-top:22px; }
+    .saludo h1 { font-size: clamp(24px, 5vw, 34px); font-weight:800; letter-spacing:-.5px; }
+    .saludo p { margin-top:4px; color: rgba(255,255,255,.65); font-size:14px; }
+    .buscador { margin-top:18px; position:relative; max-width:520px; }
+    .buscador input { width:100%; padding:14px 44px 14px 44px; border-radius:14px; border:1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.1); color:#fff; font-size:15px; outline:none; transition: background .15s, border-color .15s; }
+    .buscador input::placeholder { color: rgba(255,255,255,.55); }
+    .buscador input:focus { background: rgba(255,255,255,.18); border-color: var(--amarillo); }
+    .buscador .lupa { position:absolute; left:15px; top:50%; transform:translateY(-50%); font-size:16px; opacity:.7; pointer-events:none; }
+    .buscador .atajo { position:absolute; right:12px; top:50%; transform:translateY(-50%); font-size:11px; border:1px solid rgba(255,255,255,.3); border-radius:6px; padding:2px 7px; color:rgba(255,255,255,.6); pointer-events:none; }
+    .contenido { max-width:1040px; margin:-30px auto 0; padding: 0 16px 40px; width:100%; position:relative; }
+    .bloque { margin-bottom:22px; }
+    #bloque-locales .bloque-titulo { color: rgba(255,255,255,.7); }
+    .bloque-titulo { font-size:11px; font-weight:800; color:#8a90a0; text-transform:uppercase; letter-spacing:1.2px; margin: 0 4px 10px; }
+    .locales { display:grid; grid-template-columns: 1fr 1fr; gap:12px; }
+    .local-card { border-radius:18px; padding:20px 18px; color:#fff; cursor:pointer; position:relative; overflow:hidden; box-shadow: 0 8px 24px rgba(26,26,46,.18); transition: transform .18s, box-shadow .18s; min-height:118px; display:flex; flex-direction:column; justify-content:flex-end; }
+    .local-card.ramos { background: linear-gradient(140deg,#1f6f4a,#2ecc71); }
+    .local-card.moron { background: linear-gradient(140deg,#b8791a,#e8b84b); color:#1a1a2e; }
+    .local-card:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(26,26,46,.25); }
+    .local-card:active { transform: scale(.98); }
+    .local-card .emoji { position:absolute; right:14px; top:10px; font-size:44px; opacity:.9; }
+    .local-card h2 { font-size:20px; font-weight:800; }
+    .local-card p { font-size:12px; opacity:.85; margin-top:2px; }
+    .local-card .flecha { position:absolute; right:16px; bottom:16px; font-size:20px; opacity:.8; transition: transform .18s; }
+    .local-card:hover .flecha { transform: translateX(4px); }
+    .recientes { display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; scrollbar-width:none; }
+    .recientes::-webkit-scrollbar { display:none; }
+    .chip { flex:0 0 auto; background:#fff; border:1px solid #e5e7eb; border-radius:999px; padding:8px 14px; font-size:13px; font-weight:600; color:var(--texto); cursor:pointer; display:flex; align-items:center; gap:6px; box-shadow:0 1px 3px rgba(0,0,0,.05); transition: transform .12s, border-color .12s; }
+    .chip:hover { border-color: var(--amarillo); transform: translateY(-1px); }
+    .tiles { display:grid; grid-template-columns: repeat(2, 1fr); gap:12px; }
+    .tile { background:#fff; border-radius:16px; padding:16px; cursor:pointer; display:flex; flex-direction:column; gap:10px; box-shadow:0 1px 4px rgba(0,0,0,.07); border:1px solid transparent; transition: transform .16s, box-shadow .16s, border-color .16s; text-align:left; animation: subir .35s ease both; }
+    .tile:hover { transform: translateY(-3px); box-shadow:0 10px 22px rgba(26,26,46,.12); border-color: rgba(232,184,75,.6); }
+    .tile:active { transform: scale(.97); }
+    .tile.bloqueado { opacity:.35; cursor:not-allowed; }
+    .tile .ico { width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:22px; background:#f3f4f6; }
+    .tile .t { font-size:14px; font-weight:700; color:var(--texto); }
+    .tile .d { font-size:12px; color:var(--suave); margin-top:-6px; line-height:1.3; }
+    .tile.c1 .ico { background:#e8f8ef; } .tile.c2 .ico { background:#fdf4dc; } .tile.c3 .ico { background:#e8eefc; } .tile.c4 .ico { background:#fdebec; } .tile.c5 .ico { background:#f1e9fb; }
+    .sin-permiso, .filtrado, .en-pausa { display:none !important; }
+    /* .en-pausa = módulo escondido por ahora (para volver a mostrarlo, sacarle esa palabra al módulo) */
+    .sin-resultados-busqueda { text-align:center; color:#8a90a0; padding:30px 10px; font-size:14px; display:none; }
+    .sin-resultados-busqueda.visible { display:block; }
+    @keyframes subir { from { opacity:0; transform: translateY(10px); } to { opacity:1; transform:none; } }
+    @media (min-width: 720px) { .tiles { grid-template-columns: repeat(4, 1fr); } .locales { gap:16px; } .local-card { min-height:140px; } .hero { padding-bottom:64px; } }
+    @media (prefers-reduced-motion: reduce) { .tile { animation:none; } * { transition:none !important; } }
+    /* panel local */
+    #panel-local { background:#f0f2f5; }
+    #panel-local .tiles { padding: 16px; max-width:1040px; margin:0 auto; width:100%; }
+    #panel-local header { box-shadow: 0 2px 10px rgba(0,0,0,.15); }
+    .sub-local { font-size:12px; opacity:.7; }
   </style>
 </head>
 <body>
 
   <!-- INICIO -->
   <div class="pantalla activa" id="inicio">
-    <div class="inicio-header">
-      <h1>⚡ Waysub Panel</h1>
-      <p class="usuario-nombre" id="usuario-nombre">Cargando...</p>
+    <div class="hero">
+      <div class="hero-in">
+        <div class="hero-top">
+          <div class="marca"><b>WS</b> Waysub Panel</div>
+          <button class="btn-salir" onclick="cerrarSesion()">Cerrar sesión</button>
+        </div>
+        <div class="saludo">
+          <h1 id="saludo-titulo">Hola 👋</h1>
+          <p id="saludo-fecha"></p>
+        </div>
+        <div class="buscador">
+          <span class="lupa">🔎</span>
+          <input type="search" id="buscador" placeholder="Buscar: cierre, pedido, viandas…" autocomplete="off">
+          <span class="atajo">/</span>
+        </div>
+      </div>
     </div>
-    <div class="locales-grid">
-      <div class="local-card" onclick="entrarLocal('Ramos Mejía')">
-        <div class="emoji">🏪</div>
-        <h2>Ramos Mejía</h2>
-        <p>Subway · Balcarce</p>
+
+    <div class="contenido">
+      <div class="bloque" id="bloque-locales">
+        <div class="bloque-titulo">Mis locales</div>
+        <div class="locales">
+          <div class="local-card ramos sin-permiso" onclick="entrarLocal('Ramos Mejía')">
+            <div class="emoji">🏪</div><h2>Ramos Mejía</h2><p>Subway · Balcarce</p><span class="flecha">→</span>
+          </div>
+          <div class="local-card moron sin-permiso" onclick="entrarLocal('Morón')">
+            <div class="emoji">🏪</div><h2>Morón</h2><p>Subway · Balcarce</p><span class="flecha">→</span>
+          </div>
+        </div>
       </div>
-      <div class="local-card" onclick="entrarLocal('Morón')">
-        <div class="emoji">🏪</div>
-        <h2>Morón</h2>
-        <p>Subway · Balcarce</p>
+
+      <div class="bloque" id="bloque-recientes" style="display:none;">
+        <div class="bloque-titulo">Usados hace poco</div>
+        <div class="recientes" id="recientes"></div>
       </div>
-      <div class="btn-general" id="btn-caja" onclick="abrirCaja()" style="display:none;">💰 Movimiento de Caja</div>
-      <div class="btn-general" id="btn-cashflow" onclick="window.location.href='cashflow.html'" style="display:none;">📊 Cashflow</div>
-      <div class="btn-general" id="btn-cajero" onclick="window.location.href='cajero.html'" style="display:none;">🧾 Cierre de Caja</div>
-      <div class="btn-general" id="btn-viandas" onclick="window.location.href='viandas.html'" style="display:none;">🥡 Stock Viandas</div>
-      <div class="btn-general" id="btn-resumen" onclick="window.location.href='resumen.html'" style="display:none;">📋 Resumen de Cierres</div>
-      <div class="btn-general" id="btn-gestion-diaria" onclick="window.location.href='gestion-diaria.html'" style="display:none;">📊 Gestión Diaria</div>
-      <div class="btn-general" id="btn-admin" onclick="window.location.href='admin.html'" style="display:none;">👤 Administrar usuarios</div>
-      <div class="btn-cerrar-sesion" onclick="cerrarSesion()">🚪 Cerrar sesión</div>
+
+      <div class="bloque seccion" id="sec-dia">
+        <div class="bloque-titulo">Día a día</div>
+        <div class="tiles">
+          <div class="tile c1 sin-permiso" id="btn-cajero" data-rec="cajero" onclick="window.location.href='cajero.html'"><div class="ico">🧾</div><div class="t">Cierre de Caja</div><div class="d">Cargar el cierre del turno</div></div>
+          <div class="tile c3 sin-permiso" id="btn-gestion-diaria" data-rec="gestion" onclick="window.location.href='gestion-diaria.html'"><div class="ico">📅</div><div class="t">Gestión Diaria</div><div class="d">Ventas y diferencia por día</div></div>
+          <div class="tile c5 sin-permiso" id="btn-resumen" data-rec="resumen" onclick="window.location.href='resumen.html'"><div class="ico">📋</div><div class="t">Resumen de Cierres</div><div class="d">Todos los cierres por local</div></div>
+          <div class="tile c2 sin-permiso" id="btn-viandas" data-rec="viandas" onclick="window.location.href='viandas.html'"><div class="ico">🥡</div><div class="t">Stock Viandas</div><div class="d">Pedidos y facturación</div></div>
+        </div>
+      </div>
+
+      <div class="bloque seccion" id="sec-plata">
+        <div class="bloque-titulo">Plata</div>
+        <div class="tiles">
+          <div class="tile c1 sin-permiso" id="btn-caja" data-rec="caja" onclick="abrirCaja()"><div class="ico">💰</div><div class="t">Movimiento de Caja</div><div class="d">Entradas, salidas y saldo</div></div>
+          <div class="tile c3 sin-permiso en-pausa" id="btn-cashflow" data-rec="cashflow" onclick="window.location.href='cashflow.html'"><div class="ico">📊</div><div class="t">Cashflow</div><div class="d">Resultados e impuestos</div></div>
+        </div>
+      </div>
+
+      <div class="bloque seccion" id="sec-admin">
+        <div class="bloque-titulo">Administración</div>
+        <div class="tiles">
+          <div class="tile c4 sin-permiso" id="btn-admin" data-rec="admin" onclick="window.location.href='admin.html'"><div class="ico">👤</div><div class="t">Usuarios</div><div class="d">Permisos y accesos</div></div>
+        </div>
+      </div>
+
+      <div class="sin-resultados-busqueda" id="sin-resultados">No encontré nada con esa búsqueda 🤷</div>
     </div>
   </div>
 
@@ -120,14 +202,13 @@
   <div class="pantalla" id="panel-local">
     <header>
       <button class="btn-volver" onclick="volver('inicio')">←</button>
-      <h1 id="nombre-local">Local</h1>
+      <div><h1 id="nombre-local">Local</h1><div class="sub-local">Subway · Balcarce</div></div>
     </header>
-    <div class="seccion-titulo">📋 Módulos</div>
-    <div class="modulos">
-      <div class="modulo" id="mod-axionlog" onclick="abrirAxionlog()"><div class="emoji">📦</div><p>Pedido Axionlog</p></div>
-      <div class="modulo" id="mod-coca" onclick="abrirCoca()"><div class="emoji">🥤</div><p>Pedido Coca</p></div>
-      <div class="modulo" id="mod-horas" onclick="window.location.href='auditoria.html'"><div class="emoji">⏰</div><p>Conteo de Horas</p></div>
-      <div class="modulo" id="mod-reportes" onclick="abrirReportes()"><div class="emoji">📊</div><p>Reportes</p></div>
+    <div class="tiles">
+      <div class="tile c3" id="mod-axionlog" onclick="abrirAxionlog()"><div class="ico">📦</div><div class="t">Pedido Axionlog</div><div class="d">Stock y pedido semanal</div></div>
+      <div class="tile c4" id="mod-coca" onclick="abrirCoca()"><div class="ico">🥤</div><div class="t">Pedido Coca</div><div class="d">Pedido de bebidas</div></div>
+      <div class="tile c1" id="mod-horas" onclick="window.location.href='auditoria.html'"><div class="ico">⏰</div><div class="t">Conteo de Horas</div><div class="d">Turnos y asistencia</div></div>
+      <div class="tile c2 en-pausa" id="mod-reportes" onclick="abrirReportes()"><div class="ico">📈</div><div class="t">Reportes</div><div class="d">Resultados del mes</div></div>
     </div>
   </div>
 
@@ -245,20 +326,20 @@
       const accesos = usuarioActual.accesos || {};
       const tieneCajero = Object.values(cajeros).some(v => v === true);
 
-      document.getElementById('usuario-nombre').textContent = '👋 Hola, ' + (usuarioActual.nombre || user.email);
+      const nombre = (usuarioActual.nombre || user.email || '').split(' ')[0];
+      document.getElementById('saludo-titulo').textContent = saludoHora() + (nombre ? ', ' + nombre : '') + ' 👋';
 
-      // Mostrar/ocultar según accesos (admins ven todo)
-      document.querySelectorAll('.local-card').forEach(card => {
-        card.style.display = (esAdmin || accesos.ver_locales) ? 'block' : 'none';
-      });
-
-      document.getElementById('btn-caja').style.display     = (esAdmin || accesos.ver_caja)      ? 'block' : 'none';
-      document.getElementById('btn-cashflow').style.display = (esAdmin || accesos.ver_cashflow)   ? 'block' : 'none';
-      document.getElementById('btn-cajero').style.display   = (esAdmin || tieneCajero)            ? 'block' : 'none';
-      document.getElementById('btn-viandas').style.display  = (esAdmin || accesos.ver_viandas)     ? 'block' : 'none';
-      document.getElementById('btn-resumen').style.display  = esAdmin                             ? 'block' : 'none';
-      document.getElementById('btn-gestion-diaria').style.display = esAdmin                        ? 'block' : 'none';
-      document.getElementById('btn-admin').style.display    = esAdmin                             ? 'block' : 'none';
+      const mostrar = (el, ok) => { if (el) el.classList.toggle('sin-permiso', !ok); };
+      document.querySelectorAll('.local-card').forEach(c => mostrar(c, esAdmin || accesos.ver_locales));
+      mostrar(document.getElementById('btn-caja'),     esAdmin || accesos.ver_caja);
+      mostrar(document.getElementById('btn-cashflow'), esAdmin || accesos.ver_cashflow);
+      mostrar(document.getElementById('btn-cajero'),   esAdmin || tieneCajero);
+      mostrar(document.getElementById('btn-viandas'),  esAdmin || accesos.ver_viandas);
+      mostrar(document.getElementById('btn-resumen'),  esAdmin);
+      mostrar(document.getElementById('btn-gestion-diaria'), esAdmin);
+      mostrar(document.getElementById('btn-admin'),    esAdmin);
+      document.querySelectorAll('.tile').forEach((t, i) => t.style.animationDelay = (i * 40) + 'ms');
+      refrescarInicio();
     });
 
     window.cerrarSesion = async function() {
@@ -488,6 +569,82 @@
       document.querySelectorAll('.pantalla').forEach(p => p.classList.remove('activa'));
       document.getElementById(destino).classList.add('activa');
     }
+
+
+    // ===== Inicio interactivo =====
+    function saludoHora() {
+      const h = new Date().getHours();
+      return h < 6 ? 'Buenas noches' : h < 13 ? 'Buen día' : h < 20 ? 'Buenas tardes' : 'Buenas noches';
+    }
+    (function () {
+      const f = new Date().toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
+      document.getElementById('saludo-fecha').textContent = f.charAt(0).toUpperCase() + f.slice(1);
+    })();
+
+    function tilesVisibles(sec) {
+      return [...sec.querySelectorAll('.tile')].filter(t => !t.classList.contains('sin-permiso') && !t.classList.contains('filtrado') && !t.classList.contains('en-pausa'));
+    }
+
+    // Muestra u oculta bloques según permisos y búsqueda
+    function refrescarInicio() {
+      const q = (document.getElementById('buscador').value || '').trim().toLowerCase();
+      document.querySelectorAll('#inicio .tile').forEach(t => {
+        const texto = (t.textContent || '').toLowerCase();
+        t.classList.toggle('filtrado', !!q && !texto.includes(q));
+      });
+      let hayAlgo = false;
+      document.querySelectorAll('#inicio .seccion').forEach(sec => {
+        const n = tilesVisibles(sec).length;
+        sec.style.display = n ? '' : 'none';
+        if (n) hayAlgo = true;
+      });
+      const locales = document.getElementById('bloque-locales');
+      const hayLocales = [...locales.querySelectorAll('.local-card')].some(c => !c.classList.contains('sin-permiso'));
+      locales.style.display = (hayLocales && !q) ? '' : 'none';
+      document.getElementById('bloque-recientes').style.display = (!q && renderRecientes()) ? '' : 'none';
+      document.getElementById('sin-resultados').classList.toggle('visible', !!q && !hayAlgo);
+    }
+    document.getElementById('buscador').addEventListener('input', refrescarInicio);
+    document.getElementById('buscador').addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        const primero = [...document.querySelectorAll('#inicio .tile')].find(t => !t.classList.contains('sin-permiso') && !t.classList.contains('filtrado') && !t.classList.contains('en-pausa'));
+        if (primero) primero.click();
+      }
+      if (e.key === 'Escape') { e.target.value = ''; refrescarInicio(); e.target.blur(); }
+    });
+    document.addEventListener('keydown', e => {
+      const tag = (document.activeElement && document.activeElement.tagName) || '';
+      if (e.key === '/' && !['INPUT','SELECT','TEXTAREA'].includes(tag) && document.getElementById('inicio').classList.contains('activa')) {
+        e.preventDefault(); document.getElementById('buscador').focus();
+      }
+    });
+
+    // Atajos "usados hace poco" (se guardan solo en este dispositivo)
+    function leerRecientes() { try { return JSON.parse(localStorage.getItem('waysub_recientes') || '[]'); } catch (e) { return []; } }
+    document.addEventListener('click', e => {
+      const t = e.target.closest('#inicio .tile[data-rec]');
+      if (!t) return;
+      try {
+        const id = t.dataset.rec;
+        const lista = [id, ...leerRecientes().filter(x => x !== id)].slice(0, 4);
+        localStorage.setItem('waysub_recientes', JSON.stringify(lista));
+      } catch (err) {}
+    });
+    function renderRecientes() {
+      const cont = document.getElementById('recientes');
+      const chips = leerRecientes().map(id => document.querySelector('#inicio .tile[data-rec="' + id + '"]'))
+        .filter(t => t && !t.classList.contains('sin-permiso') && !t.classList.contains('en-pausa'));
+      cont.innerHTML = '';
+      chips.forEach(t => {
+        const b = document.createElement('button');
+        b.className = 'chip';
+        b.innerHTML = t.querySelector('.ico').textContent + ' ' + t.querySelector('.t').textContent;
+        b.onclick = () => t.click();
+        cont.appendChild(b);
+      });
+      return chips.length > 0;
+    }
+    window.refrescarInicio = refrescarInicio;
 
     document.getElementById('inp-fecha').valueAsDate = new Date();
   </script>
