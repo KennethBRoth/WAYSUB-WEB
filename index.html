@@ -636,7 +636,7 @@
         const d = new Date();
         const hoy = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
         const mios = Object.keys(cajeros || {}).filter(k => cajeros[k] === true).map(k => k.replace('cajero_', ''));
-        const vigentes = lista.filter(a => (!a.vence || a.vence >= hoy) && (esAdmin || a.destino === 'todos' || mios.includes(a.destino)))
+        const vigentes = lista.filter(a => (!a.desde || a.desde <= hoy) && (!a.vence || a.vence >= hoy) && (esAdmin || a.destino === 'todos' || mios.includes(a.destino)))
           .sort((a, b) => (b.creado || '').localeCompare(a.creado || ''));
         const NOM = { subway_ramos: 'Subway Ramos', subway_moron: 'Subway Morón', balcarce_ramos: 'Balcarce Ramos', balcarce_moron: 'Balcarce Morón' };
         const cont = document.getElementById('avisos-lista');

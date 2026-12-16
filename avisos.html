@@ -15,10 +15,16 @@
   .card { background: white; border-radius: 16px; padding: 18px; margin-bottom: 16px; box-shadow: 0 1px 6px rgba(0,0,0,.07); }
   .card h2 { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: #8a90a0; margin-bottom: 14px; }
   label { display: block; font-size: 13px; font-weight: 600; color: #555; margin: 12px 0 6px; }
+  input[type=date] { width:100%; padding:12px 14px; border:1.5px solid #e5e7eb; border-radius:10px; font-size:15px; font-family:inherit; background:#fafafa; outline:none; color:#1a1a2e; min-height:46px; min-width:0; max-width:100%; -webkit-appearance:none; appearance:none; }
+  input[type=date]:focus { border-color:#1a1a2e; background:#fff; }
+  input[type=date]:disabled { opacity:.4; }
+  .sinfin { display:flex; align-items:center; gap:8px; margin-top:10px; font-size:13px; color:#555; font-weight:600; }
+  .sinfin input { width:18px; height:18px; }
   textarea, select { width: 100%; padding: 12px 14px; border: 1.5px solid #e5e7eb; border-radius: 10px; font-size: 15px; font-family: inherit; background: #fafafa; outline: none; color: #1a1a2e; }
   textarea { min-height: 84px; resize: vertical; }
   textarea:focus, select:focus { border-color: #1a1a2e; background: #fff; }
-  .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .fila { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 12px; }
+  .fila > div { min-width: 0; }
   .btn { width: 100%; margin-top: 16px; padding: 14px; background: #1a1a2e; color: #fff; border: none; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; }
   .btn:disabled { background: #bbb; cursor: not-allowed; }
   .aviso { border: 1px solid #eceef2; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; display: flex; gap: 10px; align-items: flex-start; }
@@ -44,27 +50,26 @@
     <h2>Nuevo aviso</h2>
     <label for="texto">Mensaje</label>
     <textarea id="texto" maxlength="400" placeholder="Ej: Hoy viene Axionlog a la tarde, dejar lugar en el depósito"></textarea>
+    <label for="destino">¿A quién le llega?</label>
+    <select id="destino">
+      <option value="todos">📣 Todos los locales</option>
+      <option value="subway_ramos">Subway Ramos Mejía</option>
+      <option value="subway_moron">Subway Morón</option>
+      <option value="balcarce_ramos">Balcarce Ramos Mejía</option>
+      <option value="balcarce_moron">Balcarce Morón</option>
+    </select>
     <div class="fila">
       <div>
-        <label for="destino">¿A quién le llega?</label>
-        <select id="destino">
-          <option value="todos">📣 Todos los locales</option>
-          <option value="subway_ramos">Subway Ramos Mejía</option>
-          <option value="subway_moron">Subway Morón</option>
-          <option value="balcarce_ramos">Balcarce Ramos Mejía</option>
-          <option value="balcarce_moron">Balcarce Morón</option>
-        </select>
+        <label for="desde">Se ve desde</label>
+        <input type="date" id="desde">
       </div>
       <div>
-        <label for="vence">¿Hasta cuándo?</label>
-        <select id="vence">
-          <option value="1">Hasta hoy</option>
-          <option value="3">3 días</option>
-          <option value="7" selected>7 días</option>
-          <option value="0">Sin vencimiento</option>
-        </select>
+        <label for="hasta">Hasta</label>
+        <input type="date" id="hasta">
       </div>
     </div>
+    <label class="sinfin"><input type="checkbox" id="sinfin"> Sin fecha de fin</label>
+    <div style="font-size:12px;color:#8a90a0;margin-top:8px;">Para un solo día, poné la misma fecha en las dos.</div>
     <button class="btn" id="btn-publicar" onclick="publicar()">Publicar aviso</button>
   </div>
 
@@ -96,7 +101,15 @@
   let lista = [];
 
   const pad = n => String(n).padStart(2, '0');
+  const fmt = f => f ? f.split('-').reverse().slice(0, 2).join('/') : '';
   const fechaISO = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+  (function () {
+    const hoy = new Date(); const fin = new Date(); fin.setDate(fin.getDate() + 6);
+    document.getElementById('desde').value = fechaISO(hoy);
+    document.getElementById('hasta').value = fechaISO(fin);
+    document.getElementById('sinfin').addEventListener('change', e => { document.getElementById('hasta').disabled = e.target.checked; });
+  })();
 
   onAuthStateChanged(auth, async (user) => {
     if (!user) { window.location.href = 'login.html'; return; }
@@ -129,14 +142,15 @@
     cont.innerHTML = '';
     [...lista].sort((a, b) => (b.creado || '').localeCompare(a.creado || '')).forEach(a => {
       const vencido = a.vence && a.vence < hoy;
+      const programado = a.desde && a.desde > hoy;
       const box = document.createElement('div');
       box.className = 'aviso' + (vencido ? ' vencido' : '');
       const cuerpo = document.createElement('div');
       cuerpo.style.flex = '1';
       const t = document.createElement('div'); t.className = 'txt'; t.textContent = a.texto;
       const m = document.createElement('div'); m.className = 'meta';
-      m.innerHTML = `<span class="tag">${NOMBRES[a.destino] || a.destino}</span>` + (vencido ? '<span class="tag v">Vencido</span>' : '');
-      m.append(` ${a.autor || ''} · ${(a.creado || '').slice(0, 10)}` + (a.vence ? ` · hasta ${a.vence}` : ' · sin vencimiento'));
+      m.innerHTML = `<span class="tag">${NOMBRES[a.destino] || a.destino}</span>` + (vencido ? '<span class="tag v">Vencido</span>' : '') + (programado ? '<span class="tag" style="background:#e8eefc;color:#2a4a9a">Programado</span>' : '');
+      m.append(` ${a.autor || ''}` + (a.desde ? ` · desde el ${fmt(a.desde)}` : '') + (a.vence ? ` · hasta el ${fmt(a.vence)}` : ' · sin fecha de fin'));
       cuerpo.append(t, m);
       const x = document.createElement('button'); x.className = 'btn-x'; x.textContent = '🗑'; x.onclick = () => borrar(a.id);
       box.append(cuerpo, x);
@@ -147,15 +161,20 @@
   window.publicar = async function () {
     const texto = document.getElementById('texto').value.trim();
     if (!texto) { alert('Escribí el mensaje del aviso'); return; }
-    const dias = parseInt(document.getElementById('vence').value, 10);
-    const venceFecha = new Date(); venceFecha.setDate(venceFecha.getDate() + (dias - 1));
+    const desde = document.getElementById('desde').value;
+    const sinfin = document.getElementById('sinfin').checked;
+    const hasta = sinfin ? '' : document.getElementById('hasta').value;
+    if (!desde) { alert('Elegí desde qué día se ve el aviso'); return; }
+    if (!sinfin && !hasta) { alert('Elegí hasta qué día se ve, o tildá "Sin fecha de fin"'); return; }
+    if (!sinfin && hasta < desde) { alert('La fecha final no puede ser anterior a la inicial'); return; }
     const nuevo = {
       id: 'a' + Date.now().toString(36),
       texto,
       destino: document.getElementById('destino').value,
       autor: (usuario.nombre || '').split(' ')[0] || 'Admin',
       creado: new Date().toISOString(),
-      vence: dias === 0 ? '' : fechaISO(venceFecha)
+      desde,
+      vence: hasta
     };
     const btn = document.getElementById('btn-publicar'); btn.disabled = true;
     try {
